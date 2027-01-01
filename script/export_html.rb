@@ -251,49 +251,18 @@ HEADER = <<HEAD
 </div>
 HEAD
 
-def replace_index(html)
-  h2_id  = 1
-  mod = ''
-  
-  # シンプルなアプローチに戻す
-  # ただし、実際の章（001.mdなど）が始まるまでIDをスキップ
-  in_toc = false
-  skip_count = 0
-  
-  html.each_line do |line|
-    # 目次セクションの検出
-    if line =~ %r!<h2>目次</h2>!
-      in_toc = true
-    elsif in_toc && line =~ %r!</ul>!  # 目次の終わり（仮定）
-      in_toc = false
-    end
-    
-    # h2タグにIDを付与
-    if line =~ %r!<h2>!
-      if skip_count < 3  # README部分のh2をスキップ（この文書はなんですか、目次、ライセンス）
-        line.gsub! %r!<h2>!, %!<h2 class="chapter">!
-        skip_count += 1
-      else
-        # 実際の章番号
-        chapter_num = h2_id
-        line.gsub! %r!<h2>!, %!<h2 class="chapter" id="chapter-#{format('%03d', chapter_num)}">!
-        h2_id += 1
-      end
-    # 目次のリンクを内部リンクに変換（番号付きのmdファイルへのリンク）
-    elsif line.gsub! %r!<a href="/(\d{3})\.md">!, '<a href="#chapter-\1">'
-      # 番号はそのまま使用
-    end
-    mod += line
-  end
-  mod
-end
-
-def replace(html)
-  mod = replace_index(html)
-  mod.gsub %r!<img src="https://raw.github.com/Shinpeim/process-book/master/images/!, %q!<img src="../images/!
+# README の見出し数に依存せず、本文のファイル名を目次のリンク先にする。
+def replace(html, filename)
+  chapter = File.basename(filename)[/\A(\d{3})\.md\z/, 1]
+  html.sub!('<h2>', %(<h2 class="chapter" id="chapter-#{chapter}">)) if chapter
+  html.gsub!('<h2>', '<h2 class="chapter">')
+  html.gsub! %r!<a href="/(\d{3})\.md">!, '<a href="#chapter-\1">'
+  html.gsub %r!<img src="https://raw.github.com/Shinpeim/process-book/master/images/!, %q!<img src="../images/!
 end
 
 markdown = Redcarpet::Markdown.new(Redcarpet::Render::HTML, :autolink => true, :space_after_headers => true, :fenced_code_blocks => true)
 STDOUT.write HEADER
-STDOUT.write replace(markdown.render(ARGF.readlines.join ''))
+ARGV.each do |filename|
+  STDOUT.write replace(markdown.render(File.read(filename)), filename)
+end
 STDOUT.write "</body></html>\n"

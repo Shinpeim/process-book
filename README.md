@@ -2,62 +2,33 @@
 
 この文書は*nix系のシステムにおけるプロセスやシグナルなどについて説明することを目的に書かれました。「プロセスとかよくわかってないからちゃんと知りたいな」みたいなひとたちが想定読者です。
 
-## 簡単に試すには
+## 読むには
 
-このリポジトリをクローンすると、Docker環境で簡単に試すことができます：
+[Web 版](https://shinpeim.github.io/process-book/)と[PDF 版](https://github.com/Shinpeim/process-book/releases)を公開しています。
 
-```bash
-git clone https://github.com/Shinpeim/process-book.git
-cd process-book
-```
+## 手元で試すには
 
-また、[Releases](https://github.com/Shinpeim/process-book/releases)にはビルド済みのPDFファイルが公開されているので、手軽に読みたい場合はそちらをご利用ください。
+Linux で Bash と Ruby を使います。本文ではプロセスを終了したり、TCP ポートを開いたりするので、実習用の Linux 環境を用意し、一般ユーザーで試してください。
 
-## はじめに：Docker環境の準備
-
-この文書では、実際にコマンドを実行してプロセスの動作を確認することが重要です。統一された環境で学習を進めるため、Dockerコンテナを使用することを推奨します。
-
-### 前提条件
-- Docker DesktopまたはDockerがインストールされていること
-- docker-composeが使えること
-
-### セットアップ手順
-
-#### Docker イメージをビルド
+Debian や Ubuntu では、次のコマンドで必要なツールをインストールできます。
 
 ```bash
-docker-compose build
+sudo apt update
+sudo apt install ruby procps psmisc telnet
 ```
 
-#### コンテナを起動してシェルに入る
+ターミナルを開き、作業用のディレクトリを作って Ruby が動くことを確かめましょう。
 
 ```bash
-# コンテナを起動
-docker-compose up -d
-
-# コンテナ内のシェルに入る
-docker-compose exec process-book bash
+mkdir -p ~/process-book-examples
+cd ~/process-book-examples
+ruby -v
+ruby -e 'pid = fork { puts "child: #{Process.pid}" }; Process.wait(pid)'
 ```
 
-### 複数ターミナルでの操作について
+子プロセスの PID が表示されたら準備完了です。本文の Ruby コードはこのディレクトリに保存して実行してください。実習には Bundler や書籍のビルド用の gem は不要です。
 
-この文書では、サーバーとクライアントの通信など、複数のターミナルを使用する例が出てきます。その場合は以下のようにして、同じコンテナに複数のシェルでアクセスしてください：
-
-```bash
-# ターミナル1（サーバー側）
-docker-compose exec process-book bash
-
-# ターミナル2（クライアント側）
-docker-compose exec process-book bash
-```
-
-### 終了時の片付け
-```bash
-# コンテナを停止・削除
-docker-compose down
-```
-
-**注意**: 本文中で「ターミナルを開いてコンテナにログインして」と記載されている箇所は、上記の `docker-compose exec process-book bash` コマンドを実行することを指しています。
+複数のターミナルを使うときは、同じ Linux 環境でそれぞれ `cd ~/process-book-examples` を実行してください。PID は実行するたびに変わるので、本文の例を自分の環境で確認した値に読み替えてください。
 
 ## 目次
 
