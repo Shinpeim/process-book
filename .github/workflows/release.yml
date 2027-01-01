@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-    - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
     - name: Generate release tag with JST datetime
       id: generate_tag
@@ -21,13 +21,13 @@ jobs:
     - name: Set up Ruby
       uses: ruby/setup-ruby@319994f95fa847cf3fb3cd3dbe89f6dcde9f178f # v1
       with:
-        ruby-version: '3.0'
+        ruby-version: '3.4'
         bundler-cache: true
 
     - name: Setup Node.js
-      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
-        node-version: '20'
+        node-version: '26'
     
     - name: Install Japanese fonts
       run: |
@@ -47,7 +47,7 @@ jobs:
       run: node script/generate_pdf.js
     
     - name: Create Release
-      uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
+      uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3
       with:
         tag_name: ${{ steps.generate_tag.outputs.tag_name }}
         name: Release ${{ steps.generate_tag.outputs.tag_name }}
